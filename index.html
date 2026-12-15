@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Пророчество о новогодней сударыне</title>
+<meta name="description" content="Сказочный квест о шести волшебных испытаниях">
+<meta name="theme-color" content="#071319">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>❄️</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="world" id="world" aria-hidden="true">
+  <div class="world-stack" id="worldStack"></div>
+  <div class="world-veil"></div>
+</div>
+<canvas id="snow" aria-hidden="true"></canvas>
+
+<header class="hud">
+  <div class="garland" id="garland" aria-label="Гирлянда волшебных шаров"></div>
+  <div class="hud-actions">
+    <button id="restartBtn" class="hud-btn" type="button" title="Начать сказку заново" aria-label="Начать сказку заново">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><polyline points="3 4 3 9 8 9"/></svg>
+    </button>
+    <button id="soundToggle" class="hud-btn" type="button" aria-pressed="true" title="Звук включён"></button>
+  </div>
+</header>
+
+<main id="app">
+  <div class="loading-screen"><div class="loader"></div><p>Сказка пробуждается…</p></div>
+</main>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script src="data.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
