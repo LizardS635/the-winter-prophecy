@@ -56,13 +56,15 @@ button.top-btn[aria-pressed="false"]{color:#9c8a6a}
   background:radial-gradient(circle at 50% 38%,var(--paper-light),var(--paper) 72%,var(--paper-deep));
   box-shadow:0 26px 60px rgba(0,0,0,.55)}
 .page.flipped{transform:rotateY(-180deg)}
+.page::before{content:'';position:absolute;inset:12px;border:2px solid rgba(168,127,40,.6);border-radius:8px 13px 13px 8px;pointer-events:none;z-index:6}
+.page::after{content:'';position:absolute;inset:18px;border:1px solid rgba(179,64,47,.35);border-radius:6px 11px 11px 6px;pointer-events:none;z-index:6}
 .grain{position:absolute;inset:0;pointer-events:none;opacity:.5;mix-blend-mode:multiply;
   background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2'/></filter><rect width='140' height='140' filter='url(%23n)' opacity='0.28'/></svg>")}
-.page-inner{position:absolute;inset:0;padding:clamp(18px,4.5%,28px);
-  padding-bottom:calc(clamp(18px,4.5%,28px) + 66px);
-  display:flex;flex-direction:column;color:var(--ink);min-height:0}
-.page-inner::before{content:'';position:absolute;inset:12px;border:2px solid rgba(168,127,40,.6);border-radius:7px 12px 12px 7px;pointer-events:none}
-.page-inner::after{content:'';position:absolute;inset:18px;border:1px solid rgba(179,64,47,.35);border-radius:5px 10px 10px 5px;pointer-events:none}
+.page-inner{position:absolute;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;
+  scrollbar-width:none;touch-action:pan-y;
+  padding:clamp(26px,6%,34px);padding-bottom:calc(clamp(26px,6%,34px) + 66px);
+  display:flex;flex-direction:column;color:var(--ink)}
+.page-inner::-webkit-scrollbar{display:none}
 .shade{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .55s ease;
   background:linear-gradient(90deg,rgba(42,26,16,.42),rgba(42,26,16,0) 46%)}
 .page.shading .shade{opacity:1}
@@ -71,8 +73,11 @@ button.top-btn[aria-pressed="false"]{color:#9c8a6a}
 .page.current .curl{display:block}
 
 /* ===== фото и рамки ===== */
-.ph{position:relative;overflow:hidden;min-height:0}
-.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.ph{position:relative;overflow:hidden;background:radial-gradient(circle at 50% 42%,#f0e3c0,#e0cd9c)}
+.ph img{width:100%;height:100%;object-fit:contain;display:block}
+.frame .ph img,.corr .ph img{object-fit:cover}
+.ph.ratio-43{aspect-ratio:4/3}
+.ph.ratio-1610{aspect-ratio:16/10}
 .ph-alt{position:absolute;inset:0;display:none;place-items:center;text-align:center;padding:14px;
   border:1.5px dashed rgba(168,127,40,.7);color:#8a6f4a;font-size:.78rem;line-height:1.5;font-style:italic;
   background:repeating-linear-gradient(45deg,rgba(209,161,63,.08) 0 12px,rgba(209,161,63,.02) 12px 24px)}
@@ -80,22 +85,22 @@ button.top-btn[aria-pressed="false"]{color:#9c8a6a}
 .ph.missing img{display:none}
 .ph.missing .ph-alt{display:grid}
 .photo-frame{border:2px solid var(--gold-deep);box-shadow:inset 0 0 0 1px rgba(179,64,47,.45);padding:8px;
-  background:var(--paper-card);border-radius:8px;display:flex;min-height:0}
-.photo-frame .ph{flex:1;border-radius:4px}
+  background:var(--paper-card);border-radius:8px;display:block}
+.photo-frame .ph{border-radius:4px}
 
 /* ===== орнамент ===== */
 .orn-divider{height:22px;margin:4px auto 8px;width:min(88%,340px);
   background:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 22'><path d='M6 11H130M190 11H314' stroke='%23a87f28' stroke-width='1.6'/><path d='M160 2l10 9-10 9-10-9z' fill='%23d1a13f' stroke='%238f2f22'/><circle cx='142' cy='11' r='2.6' fill='%23b3402f'/><circle cx='178' cy='11' r='2.6' fill='%23b3402f'/><path d='M120 11q6-8 12 0q-6 8-12 0' fill='%231f5c46'/><path d='M188 11q6-8 12 0q-6 8-12 0' fill='%231f5c46'/></svg>") center/contain no-repeat}
 .topband{height:11px;margin:0 6px 12px;opacity:.85;
   background:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='26' height='11'><path d='M7 1l5 4.5L7 10 2 5.5z' fill='%23b3402f'/><path d='M20 1l5 4.5L20 10l-5-4.5z' fill='%23d1a13f'/></svg>") repeat-x center/26px 11px}
-.corner{position:absolute;width:46px;height:46px;z-index:3;pointer-events:none}
+.corner{position:absolute;width:46px;height:46px;z-index:7;pointer-events:none}
 .corner.tl{top:8px;left:8px}
 .corner.tr{top:8px;right:8px;transform:rotate(90deg)}
 .corner.br{bottom:8px;right:8px;transform:rotate(180deg)}
 .corner.bl{bottom:8px;left:8px;transform:rotate(270deg)}
 
 /* ===== обложка ===== */
-.cover-inner{align-items:center;text-align:center;justify-content:center;gap:clamp(6px,1.5vh,14px)}
+.cover-inner{align-items:center;text-align:center;justify-content:safe center;gap:clamp(6px,1.5vh,14px)}
 .kicker{font:800 .64rem Alegreya,serif;letter-spacing:.3em;text-transform:uppercase;color:var(--red)}
 .masthead{display:flex;align-items:center;justify-content:center;gap:14px}
 .masthead>svg{width:34px;height:34px;flex:0 0 auto}
@@ -126,8 +131,8 @@ button.top-btn[aria-pressed="false"]{color:#9c8a6a}
   padding:5px 9px;margin:3px 10px 0 0;color:var(--paper-light);
   background:linear-gradient(160deg,#c24d3a,var(--red-deep));border:2px solid var(--gold);border-radius:6px;
   box-shadow:0 4px 10px rgba(42,26,16,.25)}
-.note{font-style:italic;font-size:.8rem;line-height:1.5;color:var(--ink-soft);border-top:1px solid rgba(209,161,63,.55);padding-top:9px;margin-top:10px}
-.pagenum{margin-top:auto;padding-top:10px;text-align:center;font-size:.62rem;letter-spacing:.22em;text-transform:uppercase;color:#8a6f4a}
+.note{font-style:italic;font-size:.8rem;line-height:1.5;color:var(--ink-soft);border-top:1px solid rgba(209,161,63,.55);padding-top:9px;margin-top:12px}
+.pagenum{margin-top:auto;padding-top:12px;text-align:center;font-size:.62rem;letter-spacing:.22em;text-transform:uppercase;color:#8a6f4a}
 
 /* ведомость */
 .reps{display:grid;gap:9px;margin:2px 0}
@@ -151,11 +156,11 @@ button.top-btn[aria-pressed="false"]{color:#9c8a6a}
 .years-wrap{text-align:center;margin:0 0 8px}
 .years{display:inline-block;padding:5px 16px;border:1.5px solid var(--red);border-radius:999px;
   color:var(--red);font:800 .68rem Alegreya,serif;letter-spacing:.22em;text-transform:uppercase;background:rgba(179,64,47,.06)}
-.duo{display:grid;grid-template-rows:1.3fr 1fr;gap:10px;flex:1;min-height:110px}
-.duo .photo-frame{min-height:0}
+.duo{display:grid;gap:12px}
+.duo .photo-frame .ph{aspect-ratio:16/10}
 .duo .photo-frame.tilt{transform:rotate(-1.2deg)}
 .pond-note{padding:8px 12px;border-left:3px solid var(--green);background:rgba(31,92,70,.09);
-  border-radius:0 10px 10px 0;font-size:.78rem;line-height:1.5;color:var(--ink-soft);font-style:italic;margin-top:10px}
+  border-radius:0 10px 10px 0;font-size:.78rem;line-height:1.5;color:var(--ink-soft);font-style:italic;margin-top:12px}
 .pond-note b{color:var(--green);font-style:normal}
 
 /* награды */
@@ -285,15 +290,15 @@ button.top-btn[aria-pressed="false"]{color:#9c8a6a}
       <div class="rubric">✦ Главная новость царства ✦</div>
       <h2 class="page-title">Пророчество исполнилось!</h2>
       <div class="orn-divider"></div>
-      <div class="body">
-        <p class="dropcap">В серебряную ночь, когда шесть волшебных шаров вернулись на ветви главной ёлки, сказочное царство зажгло новогоднее чудо. Сударыня Катерина прошла все испытания — от избушки Бабы-яги до ледяного дворца — и, по единодушному мнению жителей, сделала это красиво.</p>
-        <p>Редакция просит читательниц не волноваться: всё, о чём здесь написано, — чистая правда. Слегка украшенная.</p>
-      </div>
-      <div class="photo-frame" style="flex:1">
-        <div class="ph" data-missing="art">
+      <div class="photo-frame">
+        <div class="ph ratio-43" data-missing="art">
           <img src="img/news_katya.jpg" alt="Сударыня Катерина">
           <div class="ph-alt"><span><b>Фото сударыни Катерины</b>рама ждёт героиню</span></div>
         </div>
+      </div>
+      <div class="body" style="margin-top:12px">
+        <p class="dropcap">В серебряную ночь, когда шесть волшебных шаров вернулись на ветви главной ёлки, сказочное царство зажгло новогоднее чудо. Сударыня Катерина прошла все испытания — от избушки Бабы-яги до ледяного дворца — и, по единодушному мнению жителей, сделала это красиво.</p>
+        <p>Редакция просит читательниц не волноваться: всё, о чём здесь написано, — чистая правда. Слегка украшенная.</p>
       </div>
       <div class="pagenum">✦ стр. 2 · Новогодний вестник ✦</div>
     </div>
@@ -339,13 +344,13 @@ button.top-btn[aria-pressed="false"]{color:#9c8a6a}
       <div class="years-wrap"><div class="years">✦ семь лет вместе ✦</div></div>
       <div class="duo">
         <div class="photo-frame">
-          <div class="ph" data-missing="art">
+          <div class="ph ratio-1610" data-missing="art">
             <img src="img/friends_together.jpg" alt="Две сударыни — совместное фото">
             <div class="ph-alt"><span><b>Совместное фото</b>пруд · кафе · прогулки</span></div>
           </div>
         </div>
         <div class="photo-frame tilt">
-          <div class="ph" data-missing="hide">
+          <div class="ph ratio-1610" data-missing="hide">
             <img src="img/friends_second.jpg" alt="Вторая летописная карточка">
             <div class="ph-alt"></div>
           </div>
@@ -560,6 +565,8 @@ function setState(){
   counter.textContent = (cur + 1) + " / " + N;
   prevBtn.disabled = cur === 0;
   nextBtn.disabled = cur === N - 1;
+  const inner = pages[cur].querySelector(".page-inner");
+  if (inner) inner.scrollTop = 0;
 }
 function shade(page){
   if (!page) return;
@@ -625,20 +632,24 @@ document.addEventListener("keydown", e => {
   else if (e.key === "ArrowLeft") prev();
 });
 
-/* ---------- свайп с наклоном страницы ---------- */
+/* ---------- свайп: горизонтально листаем, вертикально прокручиваем ---------- */
 let drag = null;
 magazine.addEventListener("pointerdown", e => {
   if (busy || RM) return;
   if (e.target.closest("button,a")) return;
   drag = { id: e.pointerId, x: e.clientX, y: e.clientY, dx: 0, active: false };
-  magazine.setPointerCapture(e.pointerId);
 });
 magazine.addEventListener("pointermove", e => {
   if (!drag || e.pointerId !== drag.id) return;
   const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
   if (!drag.active){
-    if (Math.abs(dx) > 12 && Math.abs(dx) > Math.abs(dy)) drag.active = true;
-    else if (Math.abs(dy) > 26){ drag = null; return; }
+    if (Math.abs(dx) > 14 && Math.abs(dx) > Math.abs(dy) * 1.2){
+      drag.active = true;
+      try { magazine.setPointerCapture(e.pointerId); } catch(_){}
+    } else if (Math.abs(dy) > 20){
+      drag = null;
+      return;
+    }
   }
   if (!drag.active) return;
   drag.dx = dx;
