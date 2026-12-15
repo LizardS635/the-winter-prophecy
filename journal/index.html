@@ -1,0 +1,713 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Новогодний вестник сказочного царства — особый выпуск</title>
+<meta name="theme-color" content="#2a1a10">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Ruslan+Display&family=Alegreya:ital,wght@0,400;0,500;0,700;1,400;1,500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box}
+:root{
+  --paper:#efe0bf; --paper-light:#f6ead0; --paper-deep:#e3cf9f; --paper-card:#f8efd8;
+  --ink:#3c2a1a; --ink-soft:#6b5236;
+  --red:#b3402f; --red-deep:#8f2f22;
+  --gold:#d1a13f; --gold-deep:#a87f28; --gold-light:#e9c96a;
+  --green:#1f5c46; --wood:#2a1a10;
+}
+html,body{height:100%}
+body{margin:0;height:100dvh;overflow:hidden;color:#f2e4c4;font-family:Alegreya,Georgia,serif;
+  background:radial-gradient(130% 90% at 50% -12%,#5a3a20 0%,#33200f 52%,#1d1208 100%);
+  display:flex;flex-direction:column}
+button{font-family:inherit}
+
+.glow{position:fixed;pointer-events:none;border-radius:50%;filter:blur(90px);z-index:0}
+.glow-a{width:46vw;height:46vw;left:-14vw;top:12vh;background:#c98a3f;opacity:.2;animation:breathe 9s ease-in-out infinite alternate}
+.glow-b{width:38vw;height:38vw;right:-12vw;bottom:8vh;background:#2e6b52;opacity:.18;animation:breathe 12s ease-in-out infinite alternate-reverse}
+@keyframes breathe{from{opacity:.13}to{opacity:.26}}
+.snow i{position:fixed;top:-12px;border-radius:50%;background:#f4e8cf;pointer-events:none;z-index:1;animation:fall linear infinite}
+@keyframes fall{to{transform:translateY(112vh)}}
+
+.topbar{position:relative;z-index:3;display:flex;justify-content:space-between;align-items:center;gap:10px;
+  padding:calc(10px + env(safe-area-inset-top)) 16px 6px;flex:0 0 auto}
+.brand{font:700 .7rem Alegreya,serif;letter-spacing:.22em;text-transform:uppercase;color:var(--gold-light)}
+.top-actions{display:flex;gap:8px}
+.top-btn{width:40px;height:40px;border-radius:50%;border:1.5px solid rgba(233,201,106,.5);background:rgba(42,26,16,.72);
+  backdrop-filter:blur(8px);color:var(--gold-light);display:grid;place-items:center;cursor:pointer;transition:.15s;
+  padding:0;text-decoration:none;font:700 1rem Alegreya,serif}
+.top-btn:hover{border-color:var(--gold-light)}
+button.top-btn[aria-pressed="false"]{color:#9c8a6a}
+
+/* ===== журнал ===== */
+.stage{position:relative;z-index:2;flex:1 1 auto;min-height:0;perspective:2400px;margin:2px 12px 12px;
+  touch-action:pan-y;cursor:grab;animation:stageIn .7s ease both}
+.stage:active{cursor:grabbing}
+@keyframes stageIn{from{opacity:0;transform:scale(.985)}to{opacity:1;transform:none}}
+.stage::before,.stage::after{content:'';position:absolute;inset:0;border-radius:10px 16px 16px 10px;background:#d8c294;pointer-events:none}
+.stage::before{transform:translate(8px,7px);opacity:.35;z-index:0}
+.stage::after{transform:translate(4px,3px);opacity:.55;z-index:0}
+
+.page{position:absolute;inset:0;z-index:1;transform-origin:0 50%;
+  transition:transform .78s cubic-bezier(.42,.06,.22,1);
+  backface-visibility:hidden;-webkit-backface-visibility:hidden;
+  border-radius:10px 16px 16px 10px;overflow:hidden;
+  background:radial-gradient(circle at 50% 38%,var(--paper-light),var(--paper) 72%,var(--paper-deep));
+  box-shadow:0 26px 60px rgba(0,0,0,.55)}
+.page.flipped{transform:rotateY(-180deg)}
+.grain{position:absolute;inset:0;pointer-events:none;opacity:.5;mix-blend-mode:multiply;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2'/></filter><rect width='140' height='140' filter='url(%23n)' opacity='0.28'/></svg>")}
+.page-inner{position:absolute;inset:0;padding:clamp(18px,4.5%,28px);
+  padding-bottom:calc(clamp(18px,4.5%,28px) + 66px);
+  display:flex;flex-direction:column;color:var(--ink);min-height:0}
+.page-inner::before{content:'';position:absolute;inset:12px;border:2px solid rgba(168,127,40,.6);border-radius:7px 12px 12px 7px;pointer-events:none}
+.page-inner::after{content:'';position:absolute;inset:18px;border:1px solid rgba(179,64,47,.35);border-radius:5px 10px 10px 5px;pointer-events:none}
+.shade{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .55s ease;
+  background:linear-gradient(90deg,rgba(42,26,16,.42),rgba(42,26,16,0) 46%)}
+.page.shading .shade{opacity:1}
+.curl{position:absolute;right:0;bottom:0;width:46px;height:46px;display:none;pointer-events:none;
+  background:linear-gradient(to left bottom,rgba(60,42,26,.34),rgba(60,42,26,.1) 46%,transparent 50%)}
+.page.current .curl{display:block}
+
+/* ===== фото и рамки ===== */
+.ph{position:relative;overflow:hidden;min-height:0}
+.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.ph-alt{position:absolute;inset:0;display:none;place-items:center;text-align:center;padding:14px;
+  border:1.5px dashed rgba(168,127,40,.7);color:#8a6f4a;font-size:.78rem;line-height:1.5;font-style:italic;
+  background:repeating-linear-gradient(45deg,rgba(209,161,63,.08) 0 12px,rgba(209,161,63,.02) 12px 24px)}
+.ph-alt b{display:block;font:700 1.05rem/1.3 Alegreya,serif;font-style:normal;color:var(--ink-soft);margin-bottom:3px}
+.ph.missing img{display:none}
+.ph.missing .ph-alt{display:grid}
+.photo-frame{border:2px solid var(--gold-deep);box-shadow:inset 0 0 0 1px rgba(179,64,47,.45);padding:8px;
+  background:var(--paper-card);border-radius:8px;display:flex;min-height:0}
+.photo-frame .ph{flex:1;border-radius:4px}
+
+/* ===== орнамент ===== */
+.orn-divider{height:22px;margin:4px auto 8px;width:min(88%,340px);
+  background:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 320 22'><path d='M6 11H130M190 11H314' stroke='%23a87f28' stroke-width='1.6'/><path d='M160 2l10 9-10 9-10-9z' fill='%23d1a13f' stroke='%238f2f22'/><circle cx='142' cy='11' r='2.6' fill='%23b3402f'/><circle cx='178' cy='11' r='2.6' fill='%23b3402f'/><path d='M120 11q6-8 12 0q-6 8-12 0' fill='%231f5c46'/><path d='M188 11q6-8 12 0q-6 8-12 0' fill='%231f5c46'/></svg>") center/contain no-repeat}
+.topband{height:11px;margin:0 6px 12px;opacity:.85;
+  background:url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' width='26' height='11'><path d='M7 1l5 4.5L7 10 2 5.5z' fill='%23b3402f'/><path d='M20 1l5 4.5L20 10l-5-4.5z' fill='%23d1a13f'/></svg>") repeat-x center/26px 11px}
+.corner{position:absolute;width:46px;height:46px;z-index:3;pointer-events:none}
+.corner.tl{top:8px;left:8px}
+.corner.tr{top:8px;right:8px;transform:rotate(90deg)}
+.corner.br{bottom:8px;right:8px;transform:rotate(180deg)}
+.corner.bl{bottom:8px;left:8px;transform:rotate(270deg)}
+
+/* ===== обложка ===== */
+.cover-inner{align-items:center;text-align:center;justify-content:center;gap:clamp(6px,1.5vh,14px)}
+.kicker{font:800 .64rem Alegreya,serif;letter-spacing:.3em;text-transform:uppercase;color:var(--red)}
+.masthead{display:flex;align-items:center;justify-content:center;gap:14px}
+.masthead>svg{width:34px;height:34px;flex:0 0 auto}
+.mast-title{font:400 clamp(2rem,8.5vw,3.2rem)/1 "Ruslan Display",Alegreya,serif;margin:0;color:var(--ink);
+  text-shadow:0 2px 0 rgba(209,161,63,.4)}
+.mast-sub{font:700 .82rem Alegreya,serif;letter-spacing:.32em;text-transform:uppercase;color:var(--red);margin-top:6px}
+.frame{position:relative;width:min(60%,230px);margin-top:16px;padding:9px;background:linear-gradient(#f8efd8,#f0e2c0);
+  border:3px solid var(--gold-deep);border-radius:160px 160px 12px 12px;box-shadow:0 12px 26px rgba(42,26,16,.3);flex:0 0 auto}
+.frame::before{content:'';position:absolute;inset:5px;border:2px solid rgba(179,64,47,.65);border-radius:152px 152px 8px 8px;pointer-events:none}
+.frame .crest{position:absolute;top:-22px;left:50%;transform:translateX(-50%);width:76px;height:34px;z-index:2}
+.frame .ph{aspect-ratio:4/5;border-radius:148px 148px 6px 6px}
+.cover-line{margin:0;font:italic 500 clamp(.9rem,3.4vw,1.05rem)/1.5 Alegreya,serif;color:var(--ink-soft);max-width:30ch}
+.cover-balls{display:flex;gap:9px;justify-content:center}
+.cover-balls i{width:13px;height:13px;border-radius:50%;box-shadow:inset -2px -3px 4px rgba(0,0,0,.3),inset 2px 2px 3px rgba(255,255,255,.5)}
+.cover-balls i:nth-child(1){background:#e0654f}.cover-balls i:nth-child(2){background:#e8c877}
+.cover-balls i:nth-child(3){background:#6fd3ea}.cover-balls i:nth-child(4){background:#8fd8a8}
+.cover-balls i:nth-child(5){background:#f0a04b}.cover-balls i:nth-child(6){background:#b39df0}
+.cover-date{font-size:.64rem;letter-spacing:.26em;text-transform:uppercase;color:#8a6f4a}
+@media(max-height:620px){.frame{width:min(46%,180px)}.masthead>svg{width:26px;height:26px}}
+
+/* ===== внутренние полосы ===== */
+.rubric{font:800 .64rem Alegreya,serif;letter-spacing:.28em;text-transform:uppercase;color:var(--red);text-align:center;margin-top:2px}
+.page-title{font:400 clamp(1.6rem,6.6vw,2.4rem)/1.1 "Ruslan Display",Alegreya,serif;text-align:center;margin:6px 0 2px;color:var(--ink)}
+.lead{margin:4px 0 10px;font-size:clamp(.86rem,3.4vw,.98rem);line-height:1.6;color:var(--ink)}
+.body{font-size:clamp(.88rem,3.5vw,1rem);line-height:1.65;color:var(--ink)}
+.body p{margin:0 0 10px}
+.dropcap::first-letter{font-family:"Ruslan Display",serif;font-size:3em;float:left;line-height:.86;
+  padding:5px 9px;margin:3px 10px 0 0;color:var(--paper-light);
+  background:linear-gradient(160deg,#c24d3a,var(--red-deep));border:2px solid var(--gold);border-radius:6px;
+  box-shadow:0 4px 10px rgba(42,26,16,.25)}
+.note{font-style:italic;font-size:.8rem;line-height:1.5;color:var(--ink-soft);border-top:1px solid rgba(209,161,63,.55);padding-top:9px;margin-top:10px}
+.pagenum{margin-top:auto;padding-top:10px;text-align:center;font-size:.62rem;letter-spacing:.22em;text-transform:uppercase;color:#8a6f4a}
+
+/* ведомость */
+.reps{display:grid;gap:9px;margin:2px 0}
+.rep{border:1.5px solid rgba(168,127,40,.55);border-radius:10px;background:var(--paper-card);padding:9px 12px}
+.rep-h{display:flex;align-items:center;gap:8px;margin-bottom:4px}
+.rep-no{font:800 .62rem Alegreya,serif;letter-spacing:.12em;color:var(--paper-light);background:var(--red);
+  border-radius:999px;padding:3px 8px;flex:0 0 auto}
+.rep-h b{font:700 .92rem Alegreya,serif;color:var(--ink)}
+.rep p{margin:0;font-size:.8rem;line-height:1.5;color:var(--ink-soft)}
+
+/* две сударыни */
+.duet{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:stretch;margin:8px 0 6px}
+.lady-card{border:1.5px solid rgba(168,127,40,.6);border-radius:10px;background:var(--paper-card);
+  padding:8px 8px;text-align:center;display:flex;flex-direction:column;gap:2px;justify-content:center}
+.lady-card .glyph{font-size:1.25rem;line-height:1}
+.lady-card .glyph.sun{color:var(--red)}
+.lady-card .glyph.moon{color:var(--green)}
+.lady-card b{font:700 .88rem Alegreya,serif;color:var(--ink)}
+.lady-card .traits{font-size:.66rem;line-height:1.4;color:var(--ink-soft)}
+.duet-plus{display:grid;place-items:center;font:400 1.2rem "Ruslan Display",serif;color:var(--red)}
+.years-wrap{text-align:center;margin:0 0 8px}
+.years{display:inline-block;padding:5px 16px;border:1.5px solid var(--red);border-radius:999px;
+  color:var(--red);font:800 .68rem Alegreya,serif;letter-spacing:.22em;text-transform:uppercase;background:rgba(179,64,47,.06)}
+.duo{display:grid;grid-template-rows:1.3fr 1fr;gap:10px;flex:1;min-height:110px}
+.duo .photo-frame{min-height:0}
+.duo .photo-frame.tilt{transform:rotate(-1.2deg)}
+.pond-note{padding:8px 12px;border-left:3px solid var(--green);background:rgba(31,92,70,.09);
+  border-radius:0 10px 10px 0;font-size:.78rem;line-height:1.5;color:var(--ink-soft);font-style:italic;margin-top:10px}
+.pond-note b{color:var(--green);font-style:normal}
+
+/* награды */
+.awards{display:grid;gap:9px;margin:4px 0}
+.award{display:flex;gap:12px;align-items:center;padding:9px 12px;border:1.5px solid rgba(168,127,40,.55);
+  border-radius:10px;background:var(--paper-card)}
+.award .medal{width:44px;height:44px;flex:0 0 44px;border-radius:50%;display:grid;place-items:center;font-size:1.2rem;
+  background:radial-gradient(circle at 34% 28%,#f4df9a,var(--gold) 58%,var(--gold-deep));
+  border:2px solid #7c5c1c;color:#5a3a10;box-shadow:0 4px 10px rgba(42,26,16,.25)}
+.award b{display:block;font:700 .94rem Alegreya,serif;color:var(--ink)}
+.award span{font-size:.76rem;line-height:1.4;color:var(--ink-soft)}
+
+/* интервью */
+.qa{margin:8px 0 2px}
+.q{font:800 .78rem Alegreya,serif;letter-spacing:.06em;color:var(--red);margin-bottom:3px}
+.a{font-size:clamp(.86rem,3.4vw,.96rem);line-height:1.55;color:var(--ink)}
+.doc{font-size:.72rem;font-style:italic;color:var(--ink-soft);margin-top:3px}
+.corr{display:flex;align-items:center;gap:12px;margin-top:10px;padding:8px 12px;
+  border:1.5px solid rgba(168,127,40,.6);border-radius:10px;background:var(--paper-card)}
+.corr .ph{width:64px;height:64px;flex:0 0 64px;border-radius:50%;border:2px solid var(--gold-deep)}
+.corr .ph-alt{border-radius:50%;border:none;padding:4px}
+.corr .ph-alt svg{width:88%;height:88%}
+.who b{display:block;font:700 1rem Alegreya,serif;color:var(--ink)}
+.who span{font-size:.74rem;color:var(--ink-soft)}
+
+/* предсказания */
+.predicts{display:grid;gap:9px;margin:4px 0}
+.predict{display:flex;gap:11px;align-items:flex-start}
+.predict .sig{width:34px;height:34px;flex:0 0 34px;border-radius:50%;display:grid;place-items:center;font-size:1rem;
+  border:1.5px solid var(--gold-deep);background:var(--paper-card);color:var(--red)}
+.predict p{margin:0;font-size:.88rem;line-height:1.5;color:var(--ink)}
+.predict cite{display:block;font-size:.7rem;font-style:normal;color:var(--ink-soft);margin-top:1px}
+
+/* письмо */
+.letter{font-size:clamp(.92rem,3.7vw,1.03rem);line-height:1.7;color:var(--ink);margin-top:4px}
+.letter p{margin:0 0 10px}
+.letter .hello{font-weight:700}
+.wax-wrap{display:flex;justify-content:center;margin:8px 0 6px}
+.wax{position:relative;width:82px;height:82px;border-radius:50%;display:grid;place-items:center;transform:rotate(-8deg);
+  background:radial-gradient(circle at 34% 28%,#d16a55,#b3402f 55%,#8f2f22);
+  box-shadow:inset 0 3px 8px rgba(255,255,255,.25),inset 0 -6px 12px rgba(0,0,0,.35),0 10px 20px rgba(42,26,16,.45);
+  color:var(--paper-light);font:400 1.9rem "Ruslan Display",serif}
+.wax::before,.wax::after{content:'';position:absolute;z-index:-1;width:22px;height:46px;
+  background:linear-gradient(#c94f3c,var(--red-deep));
+  clip-path:polygon(0 0,100% 0,100% 100%,50% 82%,0 100%)}
+.wax::before{left:10px;bottom:-20px;transform:rotate(16deg)}
+.wax::after{right:10px;bottom:-22px;transform:rotate(-14deg)}
+.ladder{text-align:right;font-style:italic;line-height:1.6;font-size:clamp(.88rem,3.5vw,1rem);color:var(--ink);margin-top:6px}
+.ladder small{display:block;font-style:normal;font-size:.72rem;color:var(--ink-soft);margin-top:4px}
+
+/* ===== стрелки ===== */
+.controls{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 18px);z-index:500;
+  display:flex;justify-content:space-between;align-items:center;padding:0 18px;pointer-events:none}
+.nav-btn{pointer-events:auto;width:56px;height:56px;border-radius:50%;border:2px solid #7c5c1c;cursor:pointer;
+  display:grid;place-items:center;color:#3c2a1a;
+  background:radial-gradient(circle at 35% 30%,var(--gold-light),var(--gold) 62%,var(--gold-deep));
+  box-shadow:0 12px 30px rgba(0,0,0,.5);transition:transform .15s,filter .15s,opacity .2s;
+  animation:invite 1.8s ease .6s 2}
+.nav-btn:hover{filter:brightness(1.08)}
+.nav-btn:active{transform:scale(.94)}
+.nav-btn:disabled{opacity:.28;cursor:default;transform:none;filter:none;animation:none}
+@keyframes invite{0%,100%{box-shadow:0 12px 30px rgba(0,0,0,.5)}50%{box-shadow:0 12px 30px rgba(0,0,0,.5),0 0 0 12px rgba(233,201,106,.3)}}
+.counter-pill{background:rgba(42,26,16,.72);border:1.5px solid rgba(233,201,106,.45);backdrop-filter:blur(6px);
+  color:#f0dfb8;border-radius:999px;padding:8px 16px;font:700 .76rem Alegreya,serif;letter-spacing:.18em}
+
+@media(prefers-reduced-motion:reduce){
+  .snow,.glow-a,.glow-b{display:none}
+  .nav-btn,.stage{animation:none}
+  .page{transition:none}
+  .page.flipped{visibility:hidden}
+}
+</style>
+</head>
+<body>
+
+<div class="glow glow-a" aria-hidden="true"></div>
+<div class="glow glow-b" aria-hidden="true"></div>
+<div class="snow" aria-hidden="true"></div>
+
+<header class="topbar">
+  <div class="brand">Новогодний вестник · особый выпуск</div>
+  <div class="top-actions">
+    <a class="top-btn" href="../index.html" aria-label="Вернуться к сказке">←</a>
+    <button id="soundBtn" class="top-btn" type="button" aria-pressed="true" title="Звук перелистывания включён"></button>
+  </div>
+</header>
+
+<main class="stage" id="magazine">
+
+  <!-- 1. ОБЛОЖКА -->
+  <section class="page cover" aria-label="Обложка">
+    <div class="grain"></div>
+    <div class="corner tl"><svg viewBox="0 0 56 56"><path d="M6 50 Q6 6 50 6" fill="none" stroke="#a87f28" stroke-width="2.5"/><path d="M14 50 Q14 14 50 14" fill="none" stroke="#b3402f" stroke-width="1.5"/><circle cx="10" cy="10" r="3.5" fill="#b3402f" stroke="#e9c96a" stroke-width="1"/><path d="M26 8 q3 6 0 10 q-3 -4 0 -10" fill="#1f5c46"/><path d="M8 26 q6 3 10 0 q-4 -3 -10 0" fill="#1f5c46"/></svg></div>
+    <div class="corner tr"><svg viewBox="0 0 56 56"><path d="M6 50 Q6 6 50 6" fill="none" stroke="#a87f28" stroke-width="2.5"/><path d="M14 50 Q14 14 50 14" fill="none" stroke="#b3402f" stroke-width="1.5"/><circle cx="10" cy="10" r="3.5" fill="#b3402f" stroke="#e9c96a" stroke-width="1"/><path d="M26 8 q3 6 0 10 q-3 -4 0 -10" fill="#1f5c46"/><path d="M8 26 q6 3 10 0 q-4 -3 -10 0" fill="#1f5c46"/></svg></div>
+    <div class="corner br"><svg viewBox="0 0 56 56"><path d="M6 50 Q6 6 50 6" fill="none" stroke="#a87f28" stroke-width="2.5"/><path d="M14 50 Q14 14 50 14" fill="none" stroke="#b3402f" stroke-width="1.5"/><circle cx="10" cy="10" r="3.5" fill="#b3402f" stroke="#e9c96a" stroke-width="1"/><path d="M26 8 q3 6 0 10 q-3 -4 0 -10" fill="#1f5c46"/><path d="M8 26 q6 3 10 0 q-4 -3 -10 0" fill="#1f5c46"/></svg></div>
+    <div class="corner bl"><svg viewBox="0 0 56 56"><path d="M6 50 Q6 6 50 6" fill="none" stroke="#a87f28" stroke-width="2.5"/><path d="M14 50 Q14 14 50 14" fill="none" stroke="#b3402f" stroke-width="1.5"/><circle cx="10" cy="10" r="3.5" fill="#b3402f" stroke="#e9c96a" stroke-width="1"/><path d="M26 8 q3 6 0 10 q-3 -4 0 -10" fill="#1f5c46"/><path d="M8 26 q6 3 10 0 q-4 -3 -10 0" fill="#1f5c46"/></svg></div>
+    <div class="page-inner cover-inner">
+      <div class="kicker">✦ Особый выпуск · № 1 ✦</div>
+      <div class="masthead">
+        <svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="8" fill="#d1a13f" stroke="#8f2f22" stroke-width="1.5"/><g stroke="#b3402f" stroke-width="2" stroke-linecap="round"><path d="M20 3v5M20 32v5M3 20h5M32 20h5M8 8l3.5 3.5M28.5 28.5 32 32M32 8l-3.5 3.5M11.5 28.5 8 32"/></g></svg>
+        <div>
+          <h1 class="mast-title">Новогодний вестник</h1>
+          <div class="mast-sub">сказочного царства</div>
+        </div>
+        <svg viewBox="0 0 40 40" aria-hidden="true"><g stroke="#b3402f" stroke-width="2" stroke-linecap="round"><path d="M20 4v32M6 12l28 16M34 12 6 28"/><path d="M20 4l-4 5M20 4l4 5M20 36l-4 -5M20 36l4 -5"/></g><circle cx="20" cy="20" r="3.4" fill="#d1a13f"/></svg>
+      </div>
+      <div class="orn-divider"></div>
+      <div class="frame">
+        <svg class="crest" viewBox="0 0 80 34" aria-hidden="true"><path d="M4 32 Q4 8 22 10 Q30 2 40 2 Q50 2 58 10 Q76 8 76 32 Z" fill="#d1a13f" stroke="#8f2f22" stroke-width="2"/><circle cx="40" cy="16" r="4" fill="#b3402f"/><circle cx="24" cy="20" r="3" fill="#1f5c46"/><circle cx="56" cy="20" r="3" fill="#1f5c46"/></svg>
+        <div class="ph" data-missing="art">
+          <img src="img/cover_katya.jpg" alt="Портрет сударыни Катерины">
+          <div class="ph-alt"><span><b>Портрет сударыни Катерины</b>рама ждёт героиню</span></div>
+        </div>
+      </div>
+      <p class="cover-line">В честь сударыни Катерины,<br>исполнившей новогоднее пророчество</p>
+      <div class="cover-balls" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="cover-date">Декабрь · зимний выпуск</div>
+    </div>
+    <div class="shade"></div><div class="curl"></div>
+  </section>
+
+  <!-- 2. ГЛАВНАЯ НОВОСТЬ -->
+  <section class="page" aria-label="Главная новость">
+    <div class="grain"></div>
+    <div class="page-inner">
+      <div class="topband"></div>
+      <div class="rubric">✦ Главная новость царства ✦</div>
+      <h2 class="page-title">Пророчество исполнилось!</h2>
+      <div class="orn-divider"></div>
+      <div class="body">
+        <p class="dropcap">В серебряную ночь, когда шесть волшебных шаров вернулись на ветви главной ёлки, сказочное царство зажгло новогоднее чудо. Сударыня Катерина прошла все испытания — от избушки Бабы-яги до ледяного дворца — и, по единодушному мнению жителей, сделала это красиво.</p>
+        <p>Редакция просит читательниц не волноваться: всё, о чём здесь написано, — чистая правда. Слегка украшенная.</p>
+      </div>
+      <div class="photo-frame" style="flex:1">
+        <div class="ph" data-missing="art">
+          <img src="img/news_katya.jpg" alt="Сударыня Катерина">
+          <div class="ph-alt"><span><b>Фото сударыни Катерины</b>рама ждёт героиню</span></div>
+        </div>
+      </div>
+      <div class="pagenum">✦ стр. 2 · Новогодний вестник ✦</div>
+    </div>
+    <div class="shade"></div><div class="curl"></div>
+  </section>
+
+  <!-- 3. СВОДНАЯ ВЕДОМОСТЬ -->
+  <section class="page" aria-label="Сводная ведомость">
+    <div class="grain"></div>
+    <div class="page-inner">
+      <div class="topband"></div>
+      <div class="rubric">✦ Царская академия наук ✦</div>
+      <h2 class="page-title">Сводная ведомость о сударыне</h2>
+      <div class="orn-divider"></div>
+      <p class="lead">Академия наблюдала, подсчитывала и восхищалась. Итоги записаны со всей возможной торжественностью.</p>
+      <div class="reps">
+        <div class="rep"><div class="rep-h"><span class="rep-no">№ 1</span><b>Коллекция сударыни</b></div><p>Кружки, статуэтки, вазочки. Подсчёт не завершён: экспонаты обнаружены не только на полках. Коллекция признана безграничной. Академия ходатайствует о выделении дополнительных полок.</p></div>
+        <div class="rep"><div class="rep-h"><span class="rep-no">№ 2</span><b>Театральность происходящего</b></div><p>Стабильно высокая. Измерению не подлежит. Комиссия прекратила попытки и просто наблюдает.</p></div>
+        <div class="rep"><div class="rep-h"><span class="rep-no">№ 3</span><b>Индекс уток у пруда</b></div><p>При отсутствии уток хлеб вручается сударыне Катерине как законная добыча. Претензий со стороны уток не поступало. Кормление признано состоявшимся.</p></div>
+        <div class="rep"><div class="rep-h"><span class="rep-no">№ 4</span><b>Регулярность встреч</b></div><p>График не установлен: обе сударыни много работают. Встречи происходят не по расписанию, а по потребности. Потребность признана стабильной.</p></div>
+        <div class="rep"><div class="rep-h"><span class="rep-no">№ 5</span><b>Нераскрытые дела царства</b></div><p>Дело № 1 «Лисы или белки»: сударыня Елизавета утверждала, что видела лис; сударыня Катерина — что белок. Стороны не пришли ни к согласию, ни к выводу. Дело остаётся открытым. Постановление комиссии: спорить дальше.</p></div>
+      </div>
+      <p class="note">Академия напоминает: сударыня математику не любит, поэтому все цифры в номере шуточные. Кроме одной: семь лет дружбы — число точное и проверенное.</p>
+      <div class="pagenum">✦ стр. 3 · Новогодний вестник ✦</div>
+    </div>
+    <div class="shade"></div><div class="curl"></div>
+  </section>
+
+  <!-- 4. ДВЕ СУДАРЫНИ -->
+  <section class="page" aria-label="Две сударыни">
+    <div class="grain"></div>
+    <div class="page-inner">
+      <div class="topband"></div>
+      <div class="rubric">✦ Летопись дружбы ✦</div>
+      <h2 class="page-title">Две сударыни и один сказочный мир</h2>
+      <div class="orn-divider"></div>
+      <p class="lead">По всем законам царства им следовало разойтись: одна слишком громкая, другая слишком тихая. Вместо этого они уже семь лет идут по одной дороге.</p>
+      <div class="duet">
+        <div class="lady-card"><span class="glyph sun">☀</span><b>Сударыня Катерина</b><span class="traits">энергия · театр · «судары»</span></div>
+        <div class="duet-plus">✦</div>
+        <div class="lady-card"><span class="glyph moon">☾</span><b>Сударыня Елизавета</b><span class="traits">тишина · сдержанность · «слушать»</span></div>
+      </div>
+      <div class="years-wrap"><div class="years">✦ семь лет вместе ✦</div></div>
+      <div class="duo">
+        <div class="photo-frame">
+          <div class="ph" data-missing="art">
+            <img src="img/friends_together.jpg" alt="Две сударыни — совместное фото">
+            <div class="ph-alt"><span><b>Совместное фото</b>пруд · кафе · прогулки</span></div>
+          </div>
+        </div>
+        <div class="photo-frame tilt">
+          <div class="ph" data-missing="hide">
+            <img src="img/friends_second.jpg" alt="Вторая летописная карточка">
+            <div class="ph-alt"></div>
+          </div>
+        </div>
+      </div>
+      <div class="pond-note"><b>Из летописи пруда:</b> утки кормились исправно. При их отсутствии хлеб вручался сударыне Катерине — источники называют это «неожиданным поворотом».</div>
+      <div class="pagenum">✦ стр. 4 · Новогодний вестник ✦</div>
+    </div>
+    <div class="shade"></div><div class="curl"></div>
+  </section>
+
+  <!-- 5. НАГРАДЫ -->
+  <section class="page" aria-label="Награды и достижения">
+    <div class="grain"></div>
+    <div class="page-inner">
+      <div class="topband"></div>
+      <div class="rubric">✦ Награды царства ✦</div>
+      <h2 class="page-title">Награды и достижения</h2>
+      <div class="orn-divider"></div>
+      <p class="lead">Указом жителей сказочного царства сударыня Катерина награждается вечными номинациями:</p>
+      <div class="awards">
+        <div class="award"><span class="medal">✦</span><span><b>Золотой кокошник царства</b><span>за превращение каждой экскурсии в представление</span></span></div>
+        <div class="award"><span class="medal">❋</span><span><b>Главная сударушка</b><span>за безупречные «судары» и «сударушки»</span></span></div>
+        <div class="award"><span class="medal">☀</span><span><b>Хранительница традиций</b><span>за любовь к истории, обрядам и старинным рецептам</span></span></div>
+        <div class="award"><span class="medal">✿</span><span><b>Вечный двигатель</b><span>за неистощимую энергию</span></span></div>
+      </div>
+      <p class="note">Награды вечные, отзыву не подлежат и дают право носить кокошник в любое время суток.</p>
+      <div class="pagenum">✦ стр. 5 · Новогодний вестник ✦</div>
+    </div>
+    <div class="shade"></div><div class="curl"></div>
+  </section>
+
+  <!-- 6. ИНТЕРВЬЮ С ВАСИЛИЕМ -->
+  <section class="page" aria-label="Интервью с Василием">
+    <div class="grain"></div>
+    <div class="page-inner">
+      <div class="topband"></div>
+      <div class="rubric">✦ Интервью номера ✦</div>
+      <h2 class="page-title">Василий даёт показания</h2>
+      <div class="orn-divider"></div>
+      <div class="qa">
+        <div class="q">Василий, чем вы занимаетесь на уроках?</div>
+        <div class="a">«Всем сразу. Новый материал объясняю, на вопросы отвечаю, за дисциплиной слежу. Я, между прочим, универсальный предмет.»</div>
+        <div class="doc">Из штатного расписания школы: лектор, отвечающий у доски и смотритель порядка — в одном лице. Ставка одна. Почётная.</div>
+      </div>
+      <div class="qa">
+        <div class="q">Ученики вас боятся?</div>
+        <div class="a">«Боятся. Что не достанется потискать. Здоровается весь класс, подержать просят по очереди. Я делаю вид, что это входит в мои служебные обязанности.»</div>
+        <div class="doc">Из отчёта о дисциплине: нарушений — ноль. Объятий — подсчёт не завершён.</div>
+      </div>
+      <div class="qa">
+        <div class="q">Вы бываете в музее хлеба?</div>
+        <div class="a">«Иногда езжу. Но штат там другой — коллег я не переманиваю. Я школьный специалист. В музее я, если угодно, почётный гость.»</div>
+      </div>
+      <div class="corr">
+        <div class="ph" data-missing="art">
+          <img src="img/vasiliy_toy.jpg" alt="Василий — специальный корреспондент">
+          <div class="ph-alt"><svg viewBox="0 0 64 64" aria-hidden="true"><ellipse cx="32" cy="58" rx="18" ry="4" fill="#3c2a1a22"/><rect x="26" y="38" width="12" height="18" rx="5" fill="#f6ead0" stroke="#3c2a1a" stroke-width="1.5"/><circle cx="29" cy="46" r="1.5" fill="#3c2a1a"/><circle cx="35" cy="46" r="1.5" fill="#3c2a1a"/><path d="M29 50 q3 2 6 0" stroke="#3c2a1a" stroke-width="1.3" fill="none"/><path d="M10 40 Q32 8 54 40 Q32 49 10 40 Z" fill="#b3402f" stroke="#8f2f22" stroke-width="1.5"/><circle cx="22" cy="31" r="3.4" fill="#f6ead0"/><circle cx="36" cy="23" r="4" fill="#f6ead0"/><circle cx="46" cy="33" r="3" fill="#f6ead0"/></svg></div>
+        </div>
+        <div class="who"><b>Василий</b><span>мухомор, специальный корреспондент, работает за троих</span></div>
+      </div>
+      <div class="pagenum">✦ стр. 6 · Новогодний вестник ✦</div>
+    </div>
+    <div class="shade"></div><div class="curl"></div>
+  </section>
+
+  <!-- 7. ПРЕДСКАЗАНИЯ -->
+  <section class="page" aria-label="Предсказания на 2027 год">
+    <div class="grain"></div>
+    <div class="page-inner">
+      <div class="topband"></div>
+      <div class="rubric">✦ Отдел сказочных прогнозов ✦</div>
+      <h2 class="page-title">Предсказания на 2027 год</h2>
+      <div class="orn-divider"></div>
+      <p class="lead">Жители царства заглянули в следующий год и докладывают:</p>
+      <div class="predicts">
+        <div class="predict"><span class="sig">❄</span><div><p>Зима будет снежной, экскурсии — аншлаговыми, окна музея — всегда тёплыми.</p><cite>Морозко</cite></div></div>
+        <div class="predict"><span class="sig">✿</span><div><p>Весной обязательно найдётся один старинный рецепт. Получится вкусно — проверяли волшебством.</p><cite>Василиса Прекрасная</cite></div></div>
+        <div class="predict"><span class="sig">✦</span><div><p>Коллекция пополнится новыми милыми вещицами. Избушка уже одобряет.</p><cite>Баба-яга</cite></div></div>
+        <div class="predict"><span class="sig">✻</span><div><p>Даже в самые холодные дни рядом будет тот, с кем тепло.</p><cite>Снежная королева</cite></div></div>
+        <div class="predict"><span class="sig">🍄</span><div><p>Приключений станет больше. Я редко предсказываю, но тут — верное.</p><cite>Василий, спецкор</cite></div></div>
+      </div>
+      <p class="note">Предсказания не являются гороскопом и обжалованию не подлежат.</p>
+      <div class="pagenum">✦ стр. 7 · Новогодний вестник ✦</div>
+    </div>
+    <div class="shade"></div><div class="curl"></div>
+  </section>
+
+  <!-- 8. ПИСЬМО -->
+  <section class="page" aria-label="Письмо">
+    <div class="grain"></div>
+    <div class="page-inner">
+      <div class="topband"></div>
+      <div class="rubric">✦ Финальное слово ✦</div>
+      <h2 class="page-title">Слово Великой мудрой сударыни</h2>
+      <div class="orn-divider"></div>
+      <div class="letter">
+        <p class="hello">Катюха.</p>
+        <p>Я не умею говорить красиво, ты знаешь. Поэтому я не стала писать тебе стихи. Я сделала тебе сказку: шесть испытаний, шесть шариков, восемь страниц и одного мухомора, который уверен, что работает за троих.</p>
+        <p>Это и есть мои слова. Я их не говорю — я их делаю.</p>
+        <p>С Новым годом.</p>
+      </div>
+      <div class="wax-wrap"><div class="wax">Е</div></div>
+      <div class="ladder">
+        Твой персик,<br>она же твоя булочка,<br>она же твоя физматовская королева.<br>
+        <small>(В документах сказочного царства числится как Великая мудрая сударыня.)</small>
+      </div>
+      <div class="pagenum">✦ стр. 8 · Новогодний вестник ✦</div>
+    </div>
+    <div class="shade"></div><div class="curl"></div>
+  </section>
+
+  <div class="controls">
+    <button id="prevBtn" class="nav-btn" type="button" aria-label="Предыдущая страница">
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+    </button>
+    <div class="counter-pill" id="counter" aria-live="polite">1 / 8</div>
+    <button id="nextBtn" class="nav-btn" type="button" aria-label="Следующая страница">
+      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+    </button>
+  </div>
+</main>
+
+<script>
+(() => {
+"use strict";
+const RM = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const magazine = document.getElementById("magazine");
+const pages = Array.from(magazine.querySelectorAll(".page"));
+const N = pages.length;
+const prevBtn = document.getElementById("prevBtn");
+const nextBtn = document.getElementById("nextBtn");
+const counter = document.getElementById("counter");
+
+let cur = 0, busy = false;
+const baseZ = i => N - i;
+
+/* ---------- фотографии ---------- */
+document.querySelectorAll(".ph").forEach(ph => {
+  const img = ph.querySelector("img");
+  if (!img) return;
+  const fail = () => {
+    if (ph.dataset.missing === "hide"){
+      const frame = ph.closest(".photo-frame");
+      (frame || ph).remove();
+    } else {
+      ph.classList.add("missing");
+    }
+  };
+  if (img.complete && img.naturalWidth === 0) fail();
+  else img.addEventListener("error", fail);
+});
+
+/* ---------- звук перелистывания ---------- */
+const SOUND_KEY = "vestnikFlipSound";
+let AC = null, master = null, muted = false, lastSound = 0;
+try { muted = localStorage.getItem(SOUND_KEY) === "0"; } catch(e){}
+function ensureAC(){
+  if (!AC){
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return false;
+    AC = new Ctx(); master = AC.createGain();
+    master.gain.value = muted ? 0 : 1;
+    master.connect(AC.destination);
+  }
+  if (AC.state === "suspended") AC.resume();
+  return true;
+}
+function playFlip(){
+  if (muted || !ensureAC()) return;
+  const t = AC.currentTime;
+  const n = Math.floor(AC.sampleRate * 0.24);
+  const buf = AC.createBuffer(1, n, AC.sampleRate);
+  const d = buf.getChannelData(0);
+  for (let i = 0; i < n; i++){ const k = 1 - i / n; d[i] = (Math.random() * 2 - 1) * k; }
+  const s = AC.createBufferSource(); s.buffer = buf;
+  const bp = AC.createBiquadFilter(); bp.type = "bandpass"; bp.Q.value = .9;
+  bp.frequency.setValueAtTime(1500, t);
+  bp.frequency.exponentialRampToValueAtTime(380, t + .22);
+  const g = AC.createGain();
+  g.gain.setValueAtTime(.16, t);
+  g.gain.exponentialRampToValueAtTime(.001, t + .24);
+  s.connect(bp); bp.connect(g); g.connect(master);
+  s.start(t); s.stop(t + .25);
+}
+function flipSound(){
+  const now = performance.now();
+  if (now - lastSound < 140) return;
+  lastSound = now; playFlip();
+}
+window.addEventListener("pointerdown", () => { if (!muted) ensureAC(); }, { once:true });
+
+const ICON_ON = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor" stroke="none"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg>';
+const ICON_OFF = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor" stroke="none"/><line x1="16" y1="9" x2="22" y2="15"/><line x1="22" y1="9" x2="16" y2="15"/></svg>';
+const soundBtn = document.getElementById("soundBtn");
+function paintSound(){
+  soundBtn.setAttribute("aria-pressed", muted ? "false" : "true");
+  soundBtn.title = muted ? "Звук выключен — нажать, чтобы включить" : "Звук перелистывания включён";
+  soundBtn.innerHTML = muted ? ICON_OFF : ICON_ON;
+}
+soundBtn.addEventListener("click", () => {
+  muted = !muted;
+  try { localStorage.setItem(SOUND_KEY, muted ? "0" : "1"); } catch(e){}
+  if (!muted){ if (ensureAC()) master.gain.setTargetAtTime(1, AC.currentTime, .05); }
+  else if (AC) master.gain.setTargetAtTime(0, AC.currentTime, .05);
+  paintSound();
+});
+paintSound();
+
+/* ---------- состояние ---------- */
+function setState(){
+  counter.textContent = (cur + 1) + " / " + N;
+  prevBtn.disabled = cur === 0;
+  nextBtn.disabled = cur === N - 1;
+}
+function shade(page){
+  if (!page) return;
+  page.classList.add("shading");
+  setTimeout(() => page.classList.remove("shading"), 480);
+}
+
+/* ---------- перелистывание ---------- */
+function performFlip(dir, dur, done){
+  const out = pages[cur], inn = pages[cur + dir];
+  flipSound();
+  if (dir > 0){
+    out.style.transitionDuration = dur + "ms";
+    out.style.zIndex = 400;
+    shade(inn);
+    requestAnimationFrame(() => out.classList.add("flipped"));
+    setTimeout(() => {
+      out.style.zIndex = 0;
+      out.classList.remove("current");
+      cur++;
+      inn.classList.add("current");
+      setState();
+      if (done) done();
+    }, dur + 30);
+  } else {
+    inn.style.transitionDuration = dur + "ms";
+    inn.style.zIndex = 400;
+    requestAnimationFrame(() => inn.classList.remove("flipped"));
+    setTimeout(() => {
+      inn.style.zIndex = baseZ(cur - 1);
+      out.classList.remove("current");
+      cur--;
+      inn.classList.add("current");
+      setState();
+      if (done) done();
+    }, dur + 30);
+  }
+}
+function flipRM(dir){
+  if (dir > 0){ pages[cur].classList.add("flipped"); cur++; }
+  else { cur--; pages[cur].classList.remove("flipped"); }
+  pages.forEach((p, i) => p.classList.toggle("current", i === cur));
+  setState();
+  busy = false;
+}
+function next(){
+  if (busy || cur >= N - 1) return;
+  busy = true;
+  if (RM){ flipRM(1); return; }
+  performFlip(1, 780, () => busy = false);
+}
+function prev(){
+  if (busy || cur <= 0) return;
+  busy = true;
+  if (RM){ flipRM(-1); return; }
+  performFlip(-1, 780, () => busy = false);
+}
+
+prevBtn.addEventListener("click", prev);
+nextBtn.addEventListener("click", next);
+document.addEventListener("keydown", e => {
+  if (e.key === "ArrowRight") next();
+  else if (e.key === "ArrowLeft") prev();
+});
+
+/* ---------- свайп с наклоном страницы ---------- */
+let drag = null;
+magazine.addEventListener("pointerdown", e => {
+  if (busy || RM) return;
+  if (e.target.closest("button,a")) return;
+  drag = { id: e.pointerId, x: e.clientX, y: e.clientY, dx: 0, active: false };
+  magazine.setPointerCapture(e.pointerId);
+});
+magazine.addEventListener("pointermove", e => {
+  if (!drag || e.pointerId !== drag.id) return;
+  const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+  if (!drag.active){
+    if (Math.abs(dx) > 12 && Math.abs(dx) > Math.abs(dy)) drag.active = true;
+    else if (Math.abs(dy) > 26){ drag = null; return; }
+  }
+  if (!drag.active) return;
+  drag.dx = dx;
+  const p = pages[cur];
+  if (dx < 0 && cur < N - 1){
+    p.style.transition = "none";
+    p.style.zIndex = 400;
+    p.style.transform = "rotateY(" + Math.max(-64, dx / magazine.clientWidth * 95) + "deg)";
+  } else if (dx > 0 && cur > 0){
+    p.style.transition = "none";
+    p.style.transform = "rotateY(" + Math.min(6, dx / magazine.clientWidth * 12) + "deg)";
+  }
+});
+function endDrag(cancelled){
+  if (!drag) return;
+  const dx = drag.dx || 0;
+  drag = null;
+  const p = pages[cur];
+  if (cancelled || Math.abs(dx) < 70){
+    p.style.transition = "";
+    p.style.transform = "";
+    p.style.zIndex = baseZ(cur);
+    busy = true;
+    setTimeout(() => busy = false, 400);
+    return;
+  }
+  if (dx < 0 && cur < N - 1){
+    busy = true;
+    p.style.transition = "";
+    p.style.transitionDuration = "440ms";
+    p.style.zIndex = 400;
+    p.style.transform = "";
+    shade(pages[cur + 1]);
+    requestAnimationFrame(() => p.classList.add("flipped"));
+    setTimeout(() => {
+      p.style.zIndex = 0;
+      p.classList.remove("current");
+      cur++;
+      pages[cur].classList.add("current");
+      setState();
+      busy = false;
+    }, 470);
+  } else if (dx > 0 && cur > 0){
+    prev();
+  }
+}
+magazine.addEventListener("pointerup", () => endDrag(false));
+magazine.addEventListener("pointercancel", () => endDrag(true));
+
+/* ---------- снег ---------- */
+const snow = document.querySelector(".snow");
+if (!RM){
+  for (let i = 0; i < 16; i++){
+    const s = document.createElement("i");
+    const size = 2 + Math.random() * 3.2;
+    s.style.left = (Math.random() * 100) + "%";
+    s.style.width = s.style.height = size + "px";
+    s.style.opacity = (.2 + Math.random() * .45).toFixed(2);
+    s.style.animationDuration = (7 + Math.random() * 8).toFixed(1) + "s";
+    s.style.animationDelay = (-Math.random() * 14).toFixed(1) + "s";
+    snow.appendChild(s);
+  }
+}
+
+/* ---------- старт ---------- */
+pages.forEach((p, i) => p.style.zIndex = baseZ(i));
+pages[0].classList.add("current");
+setState();
+})();
+</script>
+</body>
+</html>
