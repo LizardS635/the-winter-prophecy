@@ -16,6 +16,7 @@
   --red:#b3402f; --red-deep:#8f2f22;
   --gold:#d1a13f; --gold-deep:#a87f28; --gold-light:#e9c96a;
   --green:#1f5c46; --wood:#2a1a10;
+  --leaf:1150ms;
 }
 html,body{height:100%}
 body{margin:0;height:100dvh;overflow:hidden;color:#f2e4c4;font-family:Alegreya,Georgia,serif;
@@ -41,21 +42,61 @@ button{font-family:inherit}
 button.top-btn[aria-pressed="false"]{color:#9c8a6a}
 
 /* ===== журнал ===== */
-.stage{position:relative;z-index:2;flex:1 1 auto;min-height:0;perspective:2400px;margin:2px 12px 12px;
-  cursor:grab;animation:stageIn .7s ease both}
+.stage{position:relative;z-index:2;flex:1 1 auto;min-height:0;perspective:2600px;perspective-origin:12% 50%;
+  margin:2px 12px 12px;cursor:grab;animation:stageIn .7s ease both}
 .stage:active{cursor:grabbing}
 @keyframes stageIn{from{opacity:0;transform:scale(.985)}to{opacity:1;transform:none}}
 .stage::before,.stage::after{content:'';position:absolute;inset:0;border-radius:10px 16px 16px 10px;background:#d8c294;pointer-events:none}
 .stage::before{transform:translate(8px,7px);opacity:.35;z-index:0}
 .stage::after{transform:translate(4px,3px);opacity:.55;z-index:0}
 
-.page{position:absolute;inset:0;z-index:1;transform-origin:0 50%;
-  transition:transform .78s cubic-bezier(.42,.06,.22,1);
+.page{position:absolute;inset:0;z-index:1;transform-origin:0 50%;transform:rotateY(0deg);
   backface-visibility:hidden;-webkit-backface-visibility:hidden;
   border-radius:10px 16px 16px 10px;overflow:hidden;
   background:radial-gradient(circle at 50% 38%,var(--paper-light),var(--paper) 72%,var(--paper-deep));
   box-shadow:0 26px 60px rgba(0,0,0,.55)}
 .page.flipped{transform:rotateY(-180deg)}
+.page.away{visibility:hidden}
+.page.dragging{transition:none}
+.page.settling{transition:transform .52s cubic-bezier(.28,.09,.24,1)}
+.page.leaf-fwd,.page.leaf-back,.page.leaf-fwd-from,.page.leaf-back-from{will-change:transform}
+.page.leaf-fwd{animation:leafFwd var(--dur,var(--leaf)) linear forwards}
+.page.leaf-back{animation:leafBack var(--dur,var(--leaf)) linear forwards}
+.page.leaf-fwd-from{animation:leafFwdFrom var(--dur,900ms) linear forwards}
+.page.leaf-back-from{animation:leafBackFrom var(--dur,900ms) linear forwards}
+
+/* мягкая дуга листа: подгибается, приподнимается, ложится */
+@keyframes leafFwd{
+  0%{transform:rotateY(0deg) skewY(0deg) scaleX(1);box-shadow:0 26px 60px rgba(0,0,0,.55)}
+  12%{transform:rotateY(-18deg) skewY(-.7deg) scaleX(.997)}
+  26%{transform:rotateY(-45deg) skewY(-1.5deg) scaleX(.988)}
+  45%{transform:rotateY(-85deg) skewY(-2.4deg) scaleX(.972);box-shadow:-24px 32px 76px rgba(0,0,0,.6)}
+  64%{transform:rotateY(-122deg) skewY(-2deg) scaleX(.98)}
+  80%{transform:rotateY(-152deg) skewY(-1.2deg) scaleX(.99)}
+  92%{transform:rotateY(-172deg) skewY(-.4deg) scaleX(.997)}
+  100%{transform:rotateY(-180deg) skewY(0deg) scaleX(1);box-shadow:0 26px 60px rgba(0,0,0,.55)}
+}
+@keyframes leafBack{
+  0%{transform:rotateY(-180deg) skewY(0deg) scaleX(1);box-shadow:0 26px 60px rgba(0,0,0,.55)}
+  12%{transform:rotateY(-162deg) skewY(.7deg) scaleX(.997)}
+  26%{transform:rotateY(-135deg) skewY(1.5deg) scaleX(.988)}
+  45%{transform:rotateY(-95deg) skewY(2.4deg) scaleX(.972);box-shadow:24px 32px 76px rgba(0,0,0,.6)}
+  64%{transform:rotateY(-58deg) skewY(2deg) scaleX(.98)}
+  80%{transform:rotateY(-28deg) skewY(1.2deg) scaleX(.99)}
+  92%{transform:rotateY(-8deg) skewY(.4deg) scaleX(.997)}
+  100%{transform:rotateY(0deg) skewY(0deg) scaleX(1);box-shadow:0 26px 60px rgba(0,0,0,.55)}
+}
+@keyframes leafFwdFrom{
+  0%{transform:rotateY(var(--from,0deg)) skewY(-1.6deg) scaleX(.99)}
+  50%{transform:rotateY(-118deg) skewY(-2.2deg) scaleX(.978);box-shadow:-22px 30px 72px rgba(0,0,0,.58)}
+  100%{transform:rotateY(-180deg) skewY(0deg) scaleX(1);box-shadow:0 26px 60px rgba(0,0,0,.55)}
+}
+@keyframes leafBackFrom{
+  0%{transform:rotateY(var(--from,-180deg)) skewY(1.6deg) scaleX(.99)}
+  50%{transform:rotateY(-62deg) skewY(2.2deg) scaleX(.978);box-shadow:22px 30px 72px rgba(0,0,0,.58)}
+  100%{transform:rotateY(0deg) skewY(0deg) scaleX(1);box-shadow:0 26px 60px rgba(0,0,0,.55)}
+}
+
 .page::before{content:'';position:absolute;inset:12px;border:2px solid rgba(168,127,40,.6);border-radius:8px 13px 13px 8px;pointer-events:none;z-index:6}
 .page::after{content:'';position:absolute;inset:18px;border:1px solid rgba(179,64,47,.35);border-radius:6px 11px 11px 6px;pointer-events:none;z-index:6}
 .grain{position:absolute;inset:0;pointer-events:none;opacity:.5;mix-blend-mode:multiply;
@@ -65,10 +106,25 @@ button.top-btn[aria-pressed="false"]{color:#9c8a6a}
   padding:clamp(26px,6%,34px);padding-bottom:calc(clamp(26px,6%,34px) + 66px);
   display:flex;flex-direction:column;color:var(--ink)}
 .page-inner::-webkit-scrollbar{display:none}
-.shade{position:absolute;inset:0;pointer-events:none;opacity:0;transition:opacity .55s ease;
-  background:linear-gradient(90deg,rgba(42,26,16,.42),rgba(42,26,16,0) 46%)}
+
+/* светотень изгиба, пробегающая по листу */
+.bend{position:absolute;inset:0;pointer-events:none;z-index:4;opacity:0;
+  background:linear-gradient(100deg,rgba(60,42,26,.36) 0%,rgba(60,42,26,.07) 24%,rgba(255,250,236,.30) 47%,rgba(60,42,26,.10) 68%,rgba(60,42,26,.32) 100%);
+  background-size:260% 100%;background-position:120% 0;transition:opacity .45s ease}
+.page.dragging .bend{transition:none}
+.page.leaf-fwd .bend,.page.leaf-back .bend,
+.page.leaf-fwd-from .bend,.page.leaf-back-from .bend{animation:bendSweep var(--dur,var(--leaf)) linear forwards}
+@keyframes bendSweep{
+  0%{opacity:0;background-position:120% 0}
+  16%{opacity:.8}
+  46%{opacity:1;background-position:52% 0}
+  78%{opacity:.7}
+  100%{opacity:0;background-position:-20% 0}
+}
+.shade{position:absolute;inset:0;pointer-events:none;z-index:5;opacity:0;transition:opacity .9s ease;
+  background:linear-gradient(90deg,rgba(42,26,16,.44),rgba(42,26,16,.08) 34%,rgba(42,26,16,0) 56%)}
 .page.shading .shade{opacity:1}
-.curl{position:absolute;right:0;bottom:0;width:46px;height:46px;display:none;pointer-events:none;
+.curl{position:absolute;right:0;bottom:0;width:46px;height:46px;display:none;pointer-events:none;z-index:5;
   background:linear-gradient(to left bottom,rgba(60,42,26,.34),rgba(60,42,26,.1) 46%,transparent 50%)}
 .page.current .curl{display:block}
 
@@ -229,8 +285,9 @@ button.top-btn[aria-pressed="false"]{color:#9c8a6a}
 @media(prefers-reduced-motion:reduce){
   .snow,.glow-a,.glow-b{display:none}
   .nav-btn,.stage{animation:none}
-  .page{transition:none}
-  .page.flipped{visibility:hidden}
+  .page,.page.settling{transition:none}
+  .page.leaf-fwd,.page.leaf-back,.page.leaf-fwd-from,.page.leaf-back-from{animation:none}
+  .bend{display:none}
 }
 </style>
 </head>
@@ -279,7 +336,7 @@ button.top-btn[aria-pressed="false"]{color:#9c8a6a}
       <div class="cover-balls" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div>
       <div class="cover-date">Декабрь · зимний выпуск</div>
     </div>
-    <div class="shade"></div><div class="curl"></div>
+    <div class="bend"></div><div class="shade"></div><div class="curl"></div>
   </section>
 
   <!-- 2. ГЛАВНАЯ НОВОСТЬ -->
@@ -302,7 +359,7 @@ button.top-btn[aria-pressed="false"]{color:#9c8a6a}
       </div>
       <div class="pagenum">✦ стр. 2 · Новогодний вестник ✦</div>
     </div>
-    <div class="shade"></div><div class="curl"></div>
+    <div class="bend"></div><div class="shade"></div><div class="curl"></div>
   </section>
 
   <!-- 3. СВОДНАЯ ВЕДОМОСТЬ -->
@@ -324,7 +381,7 @@ button.top-btn[aria-pressed="false"]{color:#9c8a6a}
       <p class="note">Академия напоминает: сударыня математику не любит, поэтому все цифры в номере шуточные. Кроме одной: семь лет дружбы — число точное и проверенное.</p>
       <div class="pagenum">✦ стр. 3 · Новогодний вестник ✦</div>
     </div>
-    <div class="shade"></div><div class="curl"></div>
+    <div class="bend"></div><div class="shade"></div><div class="curl"></div>
   </section>
 
   <!-- 4. ДВЕ СУДАРЫНИ -->
@@ -337,7 +394,7 @@ button.top-btn[aria-pressed="false"]{color:#9c8a6a}
       <div class="orn-divider"></div>
       <p class="lead">По всем законам царства им следовало разойтись: одна слишком громкая, другая слишком тихая. Вместо этого они уже семь лет идут по одной дороге.</p>
       <div class="duet">
-        <div class="lady-card"><span class="glyph sun">☀</span><b>Сударыня Катерина</b><span class="traits">энергия · театр · «судари»</span></div>
+        <div class="lady-card"><span class="glyph sun">☀</span><b>Сударыня Катерина</b><span class="traits">энергия · театр · «судары»</span></div>
         <div class="duet-plus">✦</div>
         <div class="lady-card"><span class="glyph moon">☾</span><b>Сударыня Елизавета</b><span class="traits">тишина · сдержанность · «слушать»</span></div>
       </div>
@@ -359,7 +416,7 @@ button.top-btn[aria-pressed="false"]{color:#9c8a6a}
       <div class="pond-note"><b>Из летописи пруда:</b> утки кормились исправно. При их отсутствии хлеб вручался сударыне Катерине — источники называют это «неожиданным поворотом».</div>
       <div class="pagenum">✦ стр. 4 · Новогодний вестник ✦</div>
     </div>
-    <div class="shade"></div><div class="curl"></div>
+    <div class="bend"></div><div class="shade"></div><div class="curl"></div>
   </section>
 
   <!-- 5. НАГРАДЫ -->
@@ -373,14 +430,14 @@ button.top-btn[aria-pressed="false"]{color:#9c8a6a}
       <p class="lead">Указом жителей сказочного царства сударыня Катерина награждается вечными номинациями:</p>
       <div class="awards">
         <div class="award"><span class="medal">✦</span><span><b>Золотой кокошник царства</b><span>за превращение каждой экскурсии в представление</span></span></div>
-        <div class="award"><span class="medal">❋</span><span><b>Главная сударушка</b><span>за безупречные «судари» и «сударушки»</span></span></div>
+        <div class="award"><span class="medal">❋</span><span><b>Главная сударушка</b><span>за безупречные «судары» и «сударушки»</span></span></div>
         <div class="award"><span class="medal">☀</span><span><b>Хранительница традиций</b><span>за любовь к истории, обрядам и старинным рецептам</span></span></div>
         <div class="award"><span class="medal">✿</span><span><b>Вечный двигатель</b><span>за неистощимую энергию</span></span></div>
       </div>
       <p class="note">Награды вечные, отзыву не подлежат и дают право носить кокошник в любое время суток.</p>
       <div class="pagenum">✦ стр. 5 · Новогодний вестник ✦</div>
     </div>
-    <div class="shade"></div><div class="curl"></div>
+    <div class="bend"></div><div class="shade"></div><div class="curl"></div>
   </section>
 
   <!-- 6. ИНТЕРВЬЮ С ВАСИЛИЕМ -->
@@ -414,7 +471,7 @@ button.top-btn[aria-pressed="false"]{color:#9c8a6a}
       </div>
       <div class="pagenum">✦ стр. 6 · Новогодний вестник ✦</div>
     </div>
-    <div class="shade"></div><div class="curl"></div>
+    <div class="bend"></div><div class="shade"></div><div class="curl"></div>
   </section>
 
   <!-- 7. ПРЕДСКАЗАНИЯ -->
@@ -436,7 +493,7 @@ button.top-btn[aria-pressed="false"]{color:#9c8a6a}
       <p class="note">Предсказания не являются гороскопом и обжалованию не подлежат.</p>
       <div class="pagenum">✦ стр. 7 · Новогодний вестник ✦</div>
     </div>
-    <div class="shade"></div><div class="curl"></div>
+    <div class="bend"></div><div class="shade"></div><div class="curl"></div>
   </section>
 
   <!-- 8. ПИСЬМО -->
@@ -460,7 +517,7 @@ button.top-btn[aria-pressed="false"]{color:#9c8a6a}
       </div>
       <div class="pagenum">✦ стр. 8 · Новогодний вестник ✦</div>
     </div>
-    <div class="shade"></div><div class="curl"></div>
+    <div class="bend"></div><div class="shade"></div><div class="curl"></div>
   </section>
 
   <div class="controls">
@@ -485,8 +542,10 @@ const prevBtn = document.getElementById("prevBtn");
 const nextBtn = document.getElementById("nextBtn");
 const counter = document.getElementById("counter");
 
-let cur = 0, busy = false;
+const LEAF_MS = 1150, LEAF_FROM_MS = 900, SETTLE_MS = 520;
+let cur = 0, turning = false;
 const baseZ = i => N - i;
+const bendOf = p => p.querySelector(".bend");
 
 /* ---------- фотографии ---------- */
 document.querySelectorAll(".ph").forEach(ph => {
@@ -504,7 +563,7 @@ document.querySelectorAll(".ph").forEach(ph => {
   else img.addEventListener("error", fail);
 });
 
-/* ---------- звук перелистывания: мягкий шелест ---------- */
+/* ---------- звук: длинный мягкий шелест под стать листу ---------- */
 const SOUND_KEY = "vestnikFlipSound";
 let AC = null, master = null, muted = false, lastSound = 0;
 try { muted = localStorage.getItem(SOUND_KEY) === "0"; } catch(e) {}
@@ -524,51 +583,49 @@ function playFlip(){
   if (muted || !ensureAC()) return;
   const t = AC.currentTime;
 
-  // слой 1 — мягкий шелест листа: плавная волна без резкого удара
-  const dur = 0.5;
+  const dur = 0.85;
   const n = Math.floor(AC.sampleRate * dur);
   const buf = AC.createBuffer(1, n, AC.sampleRate);
   const d = buf.getChannelData(0);
   for (let i = 0; i < n; i++){
     const x = i / n;
-    const env = Math.pow(Math.sin(Math.PI * x), 1.3);
+    const env = Math.pow(Math.sin(Math.PI * x), 1.15);
     d[i] = (Math.random() * 2 - 1) * env;
   }
   const src = AC.createBufferSource(); src.buffer = buf;
   const bp = AC.createBiquadFilter();
-  bp.type = "bandpass"; bp.Q.value = 0.55;
-  bp.frequency.setValueAtTime(700, t);
-  bp.frequency.linearRampToValueAtTime(1250, t + dur * 0.5);
-  bp.frequency.linearRampToValueAtTime(600, t + dur);
-  const g = AC.createGain(); g.gain.value = 0.075;
+  bp.type = "bandpass"; bp.Q.value = 0.5;
+  bp.frequency.setValueAtTime(640, t);
+  bp.frequency.linearRampToValueAtTime(1180, t + dur * 0.52);
+  bp.frequency.linearRampToValueAtTime(560, t + dur);
+  const g = AC.createGain(); g.gain.value = 0.07;
   src.connect(bp); bp.connect(g); g.connect(master);
   src.start(t); src.stop(t + dur);
 
-  // слой 2 — тихое мягкое приземление страницы
-  const t2 = t + dur * 0.72;
-  const dur2 = 0.18;
+  const t2 = t + dur * 0.9;
+  const dur2 = 0.24;
   const n2 = Math.floor(AC.sampleRate * dur2);
   const buf2 = AC.createBuffer(1, n2, AC.sampleRate);
   const d2 = buf2.getChannelData(0);
   for (let i = 0; i < n2; i++){
     const x = i / n2;
-    d2[i] = (Math.random() * 2 - 1) * Math.pow(1 - x, 2.4);
+    d2[i] = (Math.random() * 2 - 1) * Math.pow(1 - x, 2.6);
   }
   const src2 = AC.createBufferSource(); src2.buffer = buf2;
   const lp = AC.createBiquadFilter();
   lp.type = "lowpass";
-  lp.frequency.setValueAtTime(460, t2);
-  lp.frequency.exponentialRampToValueAtTime(160, t2 + dur2);
+  lp.frequency.setValueAtTime(430, t2);
+  lp.frequency.exponentialRampToValueAtTime(150, t2 + dur2);
   const g2 = AC.createGain();
   g2.gain.setValueAtTime(0.0001, t2);
-  g2.gain.linearRampToValueAtTime(0.035, t2 + 0.025);
+  g2.gain.linearRampToValueAtTime(0.03, t2 + 0.03);
   g2.gain.exponentialRampToValueAtTime(0.0001, t2 + dur2);
   src2.connect(lp); lp.connect(g2); g2.connect(master);
   src2.start(t2); src2.stop(t2 + dur2 + 0.05);
 }
 function flipSound(){
   const now = performance.now();
-  if (now - lastSound < 140) return;
+  if (now - lastSound < 160) return;
   lastSound = now;
   playFlip();
 }
@@ -592,69 +649,77 @@ soundBtn.addEventListener("click", () => {
 paintSound();
 
 /* ---------- состояние ---------- */
-function setState(){
+function syncCurrent(){
   counter.textContent = (cur + 1) + " / " + N;
   prevBtn.disabled = cur === 0;
   nextBtn.disabled = cur === N - 1;
+  pages.forEach((p, i) => p.classList.toggle("current", i === cur));
   const inner = pages[cur].querySelector(".page-inner");
   if (inner) inner.scrollTop = 0;
 }
 function shade(page){
   if (!page) return;
   page.classList.add("shading");
-  setTimeout(() => page.classList.remove("shading"), 480);
+  setTimeout(() => page.classList.remove("shading"), 760);
+}
+function clearLeaf(p){
+  p.classList.remove("leaf-fwd", "leaf-back", "leaf-fwd-from", "leaf-back-from", "dragging", "settling");
+  p.style.transform = "";
+  p.style.removeProperty("--from");
+  p.style.removeProperty("--dur");
+  const b = bendOf(p);
+  if (b) { b.style.opacity = ""; b.style.backgroundPosition = ""; }
 }
 
-/* ---------- перелистывание ---------- */
-function performFlip(dir, dur, done){
-  const out = pages[cur], inn = pages[cur + dir];
-  flipSound();
-  if (dir > 0){
-    out.style.transitionDuration = dur + "ms";
-    out.style.zIndex = 400;
-    shade(inn);
-    requestAnimationFrame(() => out.classList.add("flipped"));
-    setTimeout(() => {
-      out.style.zIndex = 0;
-      out.classList.remove("current");
-      cur++;
-      inn.classList.add("current");
-      setState();
-      if (done) done();
-    }, dur + 30);
-  } else {
-    inn.style.transitionDuration = dur + "ms";
-    inn.style.zIndex = 400;
-    requestAnimationFrame(() => inn.classList.remove("flipped"));
-    setTimeout(() => {
-      inn.style.zIndex = baseZ(cur - 1);
-      out.classList.remove("current");
-      cur--;
-      inn.classList.add("current");
-      setState();
-      if (done) done();
-    }, dur + 30);
+/* ---------- мягкий переворот листа ---------- */
+function turn(dir, fromDeg){
+  if (turning) return;
+  if (dir > 0 && cur >= N - 1) return;
+  if (dir < 0 && cur <= 0) return;
+
+  const p = dir > 0 ? pages[cur] : pages[cur - 1];
+  const behind = dir > 0 ? pages[cur + 1] : pages[cur];
+
+  if (RM){
+    if (dir > 0){ p.classList.add("flipped", "away"); p.style.zIndex = 0; cur++; }
+    else { p.classList.remove("flipped", "away"); cur--; p.style.zIndex = baseZ(cur); }
+    syncCurrent();
+    return;
   }
+
+  turning = true;
+  const fromDrag = typeof fromDeg === "number";
+  const dur = fromDrag ? LEAF_FROM_MS : LEAF_MS;
+
+  clearLeaf(p);
+  if (fromDrag) p.style.setProperty("--from", fromDeg.toFixed(2) + "deg");
+  p.style.setProperty("--dur", dur + "ms");
+  p.style.zIndex = 400;
+  if (dir < 0) p.classList.remove("away");
+  shade(behind);
+  flipSound();
+
+  void p.offsetWidth;
+  p.classList.add(dir > 0 ? (fromDrag ? "leaf-fwd-from" : "leaf-fwd")
+                          : (fromDrag ? "leaf-back-from" : "leaf-back"));
+
+  setTimeout(() => {
+    clearLeaf(p);
+    if (dir > 0){
+      p.classList.add("flipped", "away");
+      p.style.zIndex = 0;
+      cur++;
+    } else {
+      p.classList.remove("flipped", "away");
+      cur--;
+      p.style.zIndex = baseZ(cur);
+    }
+    syncCurrent();
+    turning = false;
+  }, dur + 40);
 }
-function flipRM(dir){
-  if (dir > 0){ pages[cur].classList.add("flipped"); cur++; }
-  else { cur--; pages[cur].classList.remove("flipped"); }
-  pages.forEach((p, i) => p.classList.toggle("current", i === cur));
-  setState();
-  busy = false;
-}
-function next(){
-  if (busy || cur >= N - 1) return;
-  busy = true;
-  if (RM){ flipRM(1); return; }
-  performFlip(1, 780, () => busy = false);
-}
-function prev(){
-  if (busy || cur <= 0) return;
-  busy = true;
-  if (RM){ flipRM(-1); return; }
-  performFlip(-1, 780, () => busy = false);
-}
+function next(){ turn(1); }
+function prev(){ turn(-1); }
 
 prevBtn.addEventListener("click", prev);
 nextBtn.addEventListener("click", next);
@@ -663,65 +728,80 @@ document.addEventListener("keydown", e => {
   else if (e.key === "ArrowLeft") prev();
 });
 
-/* ---------- свайп: вбок листаем, вниз прокручиваем ---------- */
+/* ---------- свайп: лист тянется за пальцем и подгибается ---------- */
 let drag = null;
+const MAX_PULL = 34, GO_PX = 56;
+
+function paintPull(p, angle, dir, pull){
+  const s = Math.sin(angle * Math.PI / 180);
+  const skew = (dir > 0 ? s : -s) * 2.4;
+  p.style.transform = "rotateY(" + angle.toFixed(2) + "deg) skewY(" + skew.toFixed(2) + "deg) scaleX(" + (1 - s * s * 0.035).toFixed(4) + ")";
+  const b = bendOf(p);
+  if (b){
+    b.style.opacity = (Math.abs(s) * 0.95).toFixed(2);
+    b.style.backgroundPosition = (120 - (pull / MAX_PULL) * 140).toFixed(0) + "% 0";
+  }
+}
 magazine.addEventListener("pointerdown", e => {
-  if (busy || RM) return;
+  if (turning || RM || drag) return;
   if (e.target.closest("button, a")) return;
-  drag = { id: e.pointerId, x: e.clientX, y: e.clientY, dx: 0, active: false };
-  try { magazine.setPointerCapture(e.pointerId); } catch(_) {}
+  drag = { id: e.pointerId, x: e.clientX, y: e.clientY, dx: 0, active: false, dir: 0, page: null, angle: 0 };
 });
 magazine.addEventListener("pointermove", e => {
   if (!drag || e.pointerId !== drag.id) return;
   const dx = e.clientX - drag.x, dy = e.clientY - drag.y;
   if (!drag.active){
-    if (Math.abs(dx) > 12 && Math.abs(dx) > Math.abs(dy)) drag.active = true;
-    else if (Math.abs(dy) > 26){ drag = null; return; }
+    if (Math.abs(dx) > 12 && Math.abs(dx) > Math.abs(dy)){
+      const dir = dx < 0 ? 1 : -1;
+      if ((dir > 0 && cur >= N - 1) || (dir < 0 && cur <= 0)) { drag = null; return; }
+      drag.active = true;
+      drag.dir = dir;
+      drag.page = dir > 0 ? pages[cur] : pages[cur - 1];
+      drag.page.classList.remove("settling");
+      drag.page.classList.add("dragging");
+      if (dir < 0) drag.page.classList.remove("away");
+      drag.page.style.zIndex = 400;
+      try { magazine.setPointerCapture(e.pointerId); } catch(_) {}
+    } else if (Math.abs(dy) > 24){
+      drag = null;
+      return;
+    }
   }
   if (!drag.active) return;
   drag.dx = dx;
-  const p = pages[cur];
-  if (dx < 0 && cur < N - 1){
-    p.style.transition = "none";
-    p.style.zIndex = 400;
-    p.style.transform = "rotateY(" + Math.max(-64, dx / magazine.clientWidth * 95) + "deg)";
-  } else if (dx > 0 && cur > 0){
-    p.style.transition = "none";
-    p.style.transform = "rotateY(" + Math.min(6, dx / magazine.clientWidth * 12) + "deg)";
-  }
+  const w = magazine.clientWidth || 1;
+  const pull = Math.min(MAX_PULL, Math.abs(dx) / w * 78);
+  drag.angle = drag.dir > 0 ? -pull : -180 + pull;
+  paintPull(drag.page, drag.angle, drag.dir, pull);
 });
 function endDrag(cancelled){
   if (!drag) return;
-  const dx = drag.dx || 0;
+  const d = drag;
   drag = null;
-  const p = pages[cur];
-  if (cancelled || Math.abs(dx) < 70){
-    p.style.transition = "";
-    p.style.transform = "";
-    p.style.zIndex = baseZ(cur);
-    busy = true;
-    setTimeout(() => busy = false, 400);
+  if (!d.active) return;
+  const p = d.page;
+  const b = bendOf(p);
+  if (b){ b.style.opacity = ""; b.style.backgroundPosition = ""; }
+
+  if (!cancelled && Math.abs(d.dx) >= GO_PX){
+    p.classList.remove("dragging");
+    turn(d.dir, d.angle);
     return;
   }
-  if (dx < 0 && cur < N - 1){
-    busy = true;
-    p.style.transition = "";
-    p.style.transitionDuration = "440ms";
-    p.style.zIndex = 400;
-    p.style.transform = "";
-    shade(pages[cur + 1]);
-    requestAnimationFrame(() => p.classList.add("flipped"));
-    setTimeout(() => {
+  p.classList.remove("dragging");
+  p.classList.add("settling");
+  p.style.transform = "";
+  turning = true;
+  setTimeout(() => {
+    p.classList.remove("settling");
+    if (d.dir > 0){
+      p.style.zIndex = baseZ(cur);
+    } else {
       p.style.zIndex = 0;
-      p.classList.remove("current");
-      cur++;
-      pages[cur].classList.add("current");
-      setState();
-      busy = false;
-    }, 470);
-  } else if (dx > 0 && cur > 0){
-    prev();
-  }
+      p.classList.add("away");
+    }
+    turning = false;
+  }, SETTLE_MS + 40);
 }
 magazine.addEventListener("pointerup", () => endDrag(false));
 magazine.addEventListener("pointercancel", () => endDrag(true));
@@ -743,8 +823,7 @@ if (!RM && snow){
 
 /* ---------- старт ---------- */
 pages.forEach((p, i) => p.style.zIndex = baseZ(i));
-pages[0].classList.add("current");
-setState();
+syncCurrent();
 })();
 </script>
 </body>
